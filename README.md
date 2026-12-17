@@ -1,29 +1,22 @@
 # RabbitMQ
 
 ## Questions
-What is the difference between a producer, a queue and a consumer?
-Producer published message, queue holds them, consumer receives them.
 
-When the worker was stopped, why did the Ready count increase?
-no consumer to receive the message, back to ready state
+• What is the difference between two consumers sharing one queue and two subscriber queues bound to a fanout exchange?
+When two queues bound to fanout exchange, all queues receive message. When two consumers share a queue, messages are only processed once
 
-What changed in RabbitMQ Management while the worker was processing a message?
-message moved from ready to unacked, once acked, unacked decreased.
+![alt text](image-1.png)
 
-What does HTTP 202 Accepted tell the client, and what does it not guarantee?
-202 means the request was accepted, but doesnt mean it was processed successfully
+• When Analytics was stopped, what happened to its Ready count and to Notification processing?
+Ready count increased, notifications worked as normal
 
-Why is await useful when a FastAPI endpoint communicates with RabbitMQ?
-other tasks can run instead while waiting
+• What is the difference between order.* and order.#? Give an example that matches one but not the other.
+order.* wildcard means to match with exactly 1 dot seperated word, but order.# means 0 or more words. order.created.online would work for the # wildcard, but not the * wildcard, as it contains more than 1 dot seperated word.
 
-What changed when you set prefetch_count=2? Did the worker actually process two orders at the same time?
-just enabled 2 unacked messages max at a time per worker. the worker doesnt process 2 orders at the same time. 
+![alt text](image-2.png)
 
-With two consumers using prefetch_count=1, what did the Consumers and Unacknowledged counts show?
-for 2 messages Consumers: 2, Unacked: 2 as both can process at same time
+• Why did the event_listener.py program work for different queues without new Python code?
+inside event.listener we set QUEUE_NAME to read target queue name from cmd line
 
-What happened when one worker stopped before acknowledging an order? Why can the same message be delivered twice?
-unacked message can be requeued, same msg can be delivered twice if worker failed before ack was received
-
-In your own words, what does an event loop do while an async function is awaiting a network operation?
-the event loop lets other tasks run while one task is waiting for a network operation
+• What is a poison message, and why does dead lettering require a configured route?
+A message that fails and likley requeued, leads to infinite loop. Dead lettering needs configured route so a message can be queued elsewhere without losing them.
